@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PLAY WITH YOUTH&amp;TEENS KEMENANGAN</title>
+    
+    <!-- Tailwind CSS untuk tata letak responsif dan modern -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tone.js untuk efek suara sintetis tanpa file eksternal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    
+    <!-- Google Fonts: Playfair Display & Inter untuk tipografi Natal yang elegan dan minimalis -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        display: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Animasi khusus untuk efek kemunculan halus saat huruf terpilih */
+        @keyframes popLand {
+            0% { transform: scale(0.8); opacity: 0.65; }
+            55% { transform: scale(1.08); opacity: 1; }
+            80% { transform: scale(0.98); }
+            100% { transform: scale(1); }
+        }
+
+        /* Pendaran lembut emas champagne pada kartu hasil */
+        @keyframes pulseGlow {
+            0%, 100% {
+                box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.7), 0 0 32px rgba(212, 175, 55, 0.14), inset 0 0 20px rgba(212, 175, 55, 0.05);
+            }
+            50% {
+                box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.7), 0 0 48px rgba(229, 204, 132, 0.24), inset 0 0 28px rgba(229, 204, 132, 0.08);
+            }
+        }
+
+        /* Kedipan lembut bintang Natal */
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.08); }
+        }
+
+        .animate-pop-land {
+            animation: popLand 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .card-glow-active {
+            animation: pulseGlow 3.2s infinite ease-in-out;
+        }
+
+        .animate-star-twinkle {
+            animation: starTwinkle 4s infinite ease-in-out;
+        }
+
+        /* Mencegah seleksi teks saat tombol disentuh di handphone */
+        .no-select {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Tekstur cahaya lembut pada huruf hasil akhir */
+        .gold-letter-glow {
+            text-shadow: 0 0 28px rgba(229, 204, 132, 0.35), 0 2px 10px rgba(0, 0, 0, 0.4);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-[#0b1814] via-[#10241d] to-[#08120e] text-[#f8f3e8] font-sans antialiased overflow-x-hidden flex flex-col justify-between relative">
+
+    <!-- Efek cahaya ambient Natal emas lembut di bagian atas -->
+    <div class="fixed inset-0 pointer-events-none z-0 bg-[radial-gradient(ellipse_at_top,_rgba(212,175,55,0.13)_0%,_rgba(16,36,29,0)_62%)]"></div>
+
+    <!-- Canvas latar belakang untuk salju minimalis & percikan bintang emas -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-20"></canvas>
+
+    <!-- Header Elegan & Minimalis untuk Handphone -->
+    <header class="w-full max-w-md mx-auto px-5 pt-7 pb-2 relative z-10 flex flex-col items-center">
+        <!-- Kontrol Suara Minimalis di Sudut Kanan Atas -->
+        <button id="btn-sound" type="button" title="Aktifkan/Matikan Suara"
+            class="absolute top-6 right-5 p-2.5 rounded-full bg-[#10241d]/70 hover:bg-[#d4af37]/15 active:scale-95 border border-[#d4af37]/25 text-[#e5cc84] transition-all cursor-pointer backdrop-blur-sm"
+            aria-label="Toggle Suara">
+            <!-- Ikon Suara Aktif -->
+            <svg id="icon-sound-on" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#e5cc84]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <!-- Ikon Suara Bisu -->
+            <svg id="icon-sound-off" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#f8f3e8]/40 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+        </button>
+
+        <!-- Ornamen Bintang Natal Minimalis -->
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-[#d4af37] mb-3 animate-star-twinkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 1.5C12.3 7.2 14.3 10.6 22.5 12C14.3 13.4 12.3 16.8 12 22.5C11.7 16.8 9.7 13.4 1.5 12C9.7 10.6 11.7 7.2 12 1.5Z"></path>
+        </svg>
+
+        <!-- Judul Utama -->
+        <h1 class="text-center flex flex-col items-center gap-1 leading-tight px-6">
+            <span class="text-[11px] font-sans font-medium tracking-[0.34em] text-[#d4af37] uppercase">PLAY WITH</span>
+            <span class="text-[26px] sm:text-3xl font-serif font-semibold tracking-[0.06em] text-[#f8f3e8]">YOUTH&amp;TEENS</span>
+            <span class="text-xs sm:text-sm font-sans font-medium tracking-[0.3em] text-[#e5cc84] uppercase">KEMENANGAN</span>
+        </h1>
+
+        <!-- Garis Pemisah Halus Bernuansa Emas -->
+        <div class="mt-4 flex items-center justify-center gap-3 w-44">
+            <div class="h-px flex-1 bg-gradient-to-r from-transparent to-[#d4af37]/50"></div>
+            <div class="w-1.5 h-1.5 rotate-45 border border-[#d4af37]/70"></div>
+            <div class="h-px flex-1 bg-gradient-to-l from-transparent to-[#d4af37]/50"></div>
+        </div>
+    </header>
+
+    <!-- Konten Utama (Dioptimalkan untuk Layar Handphone) -->
+    <main class="w-full max-w-md mx-auto px-5 py-4 flex-1 flex flex-col items-center justify-center z-10">
+
+        <!-- Kartu Tampilan Utama Huruf (Nuansa Velvet Pine & Champagne Gold) -->
+        <div id="display-card" class="w-full bg-[#0e2019]/70 backdrop-blur-xl border border-[#d4af37]/25 rounded-[2rem] p-8 flex flex-col items-center justify-center shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)] relative transition-all duration-500">
+            
+            <!-- Bingkai Garis Tipis di Dalam Kartu -->
+            <div class="absolute inset-3 rounded-[1.5rem] border border-[#d4af37]/12 pointer-events-none"></div>
+
+            <!-- Ornamen Aksen Cabang Pinus Minimalis di Atas Kartu -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-4 text-[#d4af37]/55 mb-3 relative z-10" viewBox="0 0 64 20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 10 C18 10, 24 10, 32 10 C40 10, 46 10, 60 10" opacity="0.45"></path>
+                <path d="M22 10 L18 5 M22 10 L18 15 M42 10 L46 5 M42 10 L46 15"></path>
+                <circle cx="32" cy="10" r="2.2" fill="currentColor" stroke="none"></circle>
+            </svg>
+
+            <!-- Label Status -->
+            <div id="status-badge" class="relative z-10 px-4 py-1 rounded-full bg-[#d4af37]/10 border border-[#d4af37]/30 text-[#e5cc84] text-[10px] font-medium tracking-[0.22em] uppercase mb-6 transition-all">
+                Siap Diacak
+            </div>
+
+            <!-- Area Huruf Besar -->
+            <div class="relative z-10 w-48 h-48 rounded-2xl bg-[#07110d]/80 border border-[#d4af37]/25 flex items-center justify-center shadow-inner mb-8 overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-b from-[#d4af37]/[0.07] via-transparent to-[#d4af37]/[0.03] pointer-events-none"></div>
+                <!-- Aksen Sudut Halus -->
+                <span class="absolute top-2.5 left-2.5 w-2.5 h-2.5 border-t border-l border-[#d4af37]/40 rounded-tl-sm pointer-events-none"></span>
+                <span class="absolute top-2.5 right-2.5 w-2.5 h-2.5 border-t border-r border-[#d4af37]/40 rounded-tr-sm pointer-events-none"></span>
+                <span class="absolute bottom-2.5 left-2.5 w-2.5 h-2.5 border-b border-l border-[#d4af37]/40 rounded-bl-sm pointer-events-none"></span>
+                <span class="absolute bottom-2.5 right-2.5 w-2.5 h-2.5 border-b border-r border-[#d4af37]/40 rounded-br-sm pointer-events-none"></span>
+
+                <span id="letter-display" class="font-serif font-semibold text-8xl text-[#d4af37]/35 no-select leading-none transition-colors duration-300">
+                    ?
+                </span>
+            </div>
+
+            <!-- Pesan Notifikasi Inline -->
+            <div id="toast-message" class="hidden relative z-10 mb-4 px-4 py-2 rounded-xl bg-[#d4af37]/15 border border-[#d4af37]/35 text-[#f3e5ab] text-xs text-center">
+            </div>
+
+            <!-- Tombol Utama START (Hanya dapat diklik 1 kali) -->
+            <button id="btn-start" type="button"
+                class="relative z-10 w-full py-4 px-8 rounded-full bg-gradient-to-r from-[#c49d46] via-[#e6cc82] to-[#c49d46] hover:brightness-105 active:scale-[0.98] text-[#0c1a15] font-sans font-semibold text-sm tracking-[0.26em] shadow-[0_10px_28px_-6px_rgba(212,175,55,0.45)] transition-all cursor-pointer flex items-center justify-center gap-3 no-select">
+                <svg id="btn-start-icon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                <span id="btn-start-text">START</span>
+            </button>
+
+            <p id="helper-note" class="relative z-10 mt-4 text-[11px] text-[#f8f3e8]/55 tracking-wide text-center leading-relaxed">
+                Tekan START untuk menerima huruf Anda (1x kesempatan).
+            </p>
+        </div>
+
+    </main>
+
+    <!-- Footer Singkat Bernuansa Natal -->
+    <footer class="w-full text-center py-5 px-4 text-[11px] tracking-[0.2em] uppercase text-[#d4af37]/50 z-10 flex items-center justify-center gap-2">
+        <span>✦</span>
+        <span>Christmas Edition</span>
+        <span>✦</span>
+    </footer>
+
+    <script>
+        /**
+         * Konfigurasi Daftar Huruf Internal (Tersembunyi dari Pemain)
+         * Hanya huruf-huruf berikut yang akan diacak oleh sistem.
+         */
+        const ALLOWED_LETTERS = ['K', 'E', 'M', 'N', 'A', 'G', 'H', 'O', 'P'];
+        const STORAGE_KEY = 'generator_huruf_locked_result_v1';
+
+        // State Aplikasi
+        const state = {
+            isSpinning: false,
+            hasGenerated: false,
+            currentLetter: null,
+            soundEnabled: true
+        };
+
+        // Referensi Elemen DOM
+        const elDisplay = document.getElementById('letter-display');
+        const elDisplayCard = document.getElementById('display-card');
+        const elStatusBadge = document.getElementById('status-badge');
+        const elBtnStart = document.getElementById('btn-start');
+        const elBtnStartIcon = document.getElementById('btn-start-icon');
+        const elBtnStartText = document.getElementById('btn-start-text');
+        const elHelperNote = document.getElementById('helper-note');
+        const elBtnSound = document.getElementById('btn-sound');
+        const elIconSoundOn = document.getElementById('icon-sound-on');
+        const elIconSoundOff = document.getElementById('icon-sound-off');
+        const elToast = document.getElementById('toast-message');
+
+        /**
+         * Sistem Efek Suara menggunakan Tone.js
+         * Dibungkus try/catch agar tetap berjalan lancar walau browser memblokir audio.
+         */
+        let tickSynth = null;
+        let winSynth = null;
+
+        function initAudio() {
+            try {
+                if (typeof Tone === 'undefined') return;
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (!tickSynth) {
+                    // Suara denting halus seperti kotak musik Natal
+                    tickSynth = new Tone.Synth({
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.005, decay: 0.09, sustain: 0, release: 0.12 },
+                        volume: -16
+                    }).toDestination();
+                }
+                if (!winSynth) {
+                    // Suara lonceng hangat saat huruf terpilih
+                    winSynth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.015, decay: 0.45, sustain: 0.1, release: 1.1 },
+                        volume: -10
+                    }).toDestination();
+                }
+            } catch (err) {
+                console.warn('Audio tidak dapat diinisialisasi:', err);
+            }
+        }
+
+        function playTickSound(stepIndex) {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                if (tickSynth) {
+                    const notes = ['G5', 'A5', 'B5', 'D6'];
+                    const note = notes[stepIndex % notes.length];
+                    tickSynth.triggerAttackRelease(note, '32n');
+                }
+            } catch (e) {}
+        }
+
+        function playWinSound() {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                if (winSynth) {
+                    const now = Tone.now();
+                    winSynth.triggerAttackRelease('G4', '2n', now);
+                    winSynth.triggerAttackRelease('B4', '2n', now + 0.08);
+                    winSynth.triggerAttackRelease('D5', '2n', now + 0.16);
+                    winSynth.triggerAttackRelease('G5', '1n', now + 0.26);
+                }
+            } catch (e) {}
+        }
+
+        /**
+         * Menampilkan pesan notifikasi ramah di dalam kartu (tanpa alert)
+         */
+        let toastTimeout = null;
+        function showToast(message) {
+            elToast.textContent = message;
+            elToast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                elToast.classList.add('hidden');
+            }, 3500);
+        }
+
+        /**
+         * Mengunci tampilan setelah huruf didapatkan agar tidak dapat diulang kembali
+         */
+        function applyLockedState(chosenLetter, withAnimation = true) {
+            state.hasGenerated = true;
+            state.currentLetter = chosenLetter;
+
+            elDisplay.textContent = chosenLetter;
+            elDisplay.classList.remove('text-[#e8c973]', 'text-[#d4af37]/35');
+            elDisplay.classList.add('text-[#f8f0d6]', 'gold-letter-glow');
+            if (withAnimation) {
+                elDisplay.classList.add('animate-pop-land');
+            }
+            elDisplayCard.classList.add('card-glow-active');
+
+            elStatusBadge.textContent = 'Hasil Terkunci';
+            elStatusBadge.className = 'relative z-10 px-4 py-1 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 text-[#f3e5ab] text-[10px] font-medium tracking-[0.22em] uppercase mb-6 transition-all';
+
+            // Nonaktifkan tombol secara permanen dengan gaya elegan
+            elBtnStart.disabled = true;
+            elBtnStart.className = 'relative z-10 w-full py-4 px-8 rounded-full bg-[#0a1612]/90 border border-[#d4af37]/25 text-[#d4af37]/65 font-sans font-medium text-xs tracking-[0.22em] transition-all cursor-not-allowed flex items-center justify-center gap-2.5 no-select';
+            elBtnStartIcon.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#d4af37]/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`;
+            elBtnStartText.textContent = 'SUDAH DIGUNAKAN';
+
+            elHelperNote.textContent = 'Hasil telah terkunci dan tidak dapat diacak ulang.';
+            elHelperNote.className = 'relative z-10 mt-4 text-[11px] text-[#e5cc84]/75 tracking-wide text-center leading-relaxed';
+        }
+
+        /**
+         * Memilih 1 huruf acak dari daftar huruf yang diizinkan
+         */
+        function pickTargetLetter() {
+            const randomIndex = Math.floor(Math.random() * ALLOWED_LETTERS.length);
+            return ALLOWED_LETTERS[randomIndex];
+        }
+
+        /**
+         * Logika Utama Pengacakan (Hanya bisa dijalankan 1 kali)
+         */
+        function startRandomizer() {
+            if (state.isSpinning || state.hasGenerated) return;
+
+            initAudio();
+            elToast.classList.add('hidden');
+            state.isSpinning = true;
+
+            // Ubah tampilan tombol & status selama proses mengacak
+            elBtnStart.disabled = true;
+            elBtnStart.classList.add('opacity-75', 'cursor-not-allowed');
+            elBtnStartText.textContent = 'MENGACAK...';
+            
+            elStatusBadge.textContent = 'Sedang Mengacak...';
+            elStatusBadge.className = 'relative z-10 px-4 py-1 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/35 text-[#f3e5ab] text-[10px] font-medium tracking-[0.22em] uppercase mb-6 transition-all';
+            
+            elDisplayCard.classList.remove('card-glow-active');
+            elDisplay.classList.remove('animate-pop-land', 'text-[#f8f0d6]', 'gold-letter-glow', 'text-[#d4af37]/35');
+            elDisplay.classList.add('text-[#e8c973]');
+
+            // Tentukan huruf hasil akhir sejak awal
+            const finalLetter = pickTargetLetter();
+
+            // Parameter animasi langkah demi langkah yang melambat secara alami
+            const totalSteps = 20;
+            let currentStep = 0;
+            let lastPreview = '';
+
+            function runStep() {
+                currentStep++;
+
+                if (currentStep < totalSteps) {
+                    let previewLetter = ALLOWED_LETTERS[Math.floor(Math.random() * ALLOWED_LETTERS.length)];
+                    if (ALLOWED_LETTERS.length > 1 && previewLetter === lastPreview) {
+                        previewLetter = ALLOWED_LETTERS[(ALLOWED_LETTERS.indexOf(previewLetter) + 1) % ALLOWED_LETTERS.length];
+                    }
+                    lastPreview = previewLetter;
+
+                    elDisplay.textContent = previewLetter;
+                    playTickSound(currentStep);
+
+                    const progress = currentStep / totalSteps;
+                    const delay = 45 + Math.pow(progress, 2.4) * 240;
+                    setTimeout(runStep, delay);
+                } else {
+                    finalizeSelection(finalLetter);
+                }
+            }
+
+            runStep();
+        }
+
+        /**
+         * Menyelesaikan pengacakan, menyimpan status terkunci, dan memicu selebrasi
+         */
+        function finalizeSelection(chosenLetter) {
+            state.isSpinning = false;
+
+            // Simpan hasil ke penyimpanan lokal browser agar tidak bisa diulang meski halaman dimuat ulang
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    hasGenerated: true,
+                    letter: chosenLetter
+                }));
+            } catch (e) {}
+
+            applyLockedState(chosenLetter, true);
+
+            // Efek suara & partikel perayaan
+            playWinSound();
+            triggerConfettiBurst();
+        }
+
+        /**
+         * Toggle Efek Suara
+         */
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            if (state.soundEnabled) {
+                elIconSoundOn.classList.remove('hidden');
+                elIconSoundOff.classList.add('hidden');
+                initAudio();
+            } else {
+                elIconSoundOn.classList.add('hidden');
+                elIconSoundOff.classList.remove('hidden');
+            }
+        }
+
+        /**
+         * Sistem Salju Minimalis & Percikan Bintang Emas di Canvas
+         */
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let snowflakes = [];
+
+        function initSnowflakes() {
+            const count = Math.min(44, Math.max(24, Math.floor(window.innerWidth / 22)));
+            snowflakes = [];
+            for (let i = 0; i < count; i++) {
+                snowflakes.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: 0.9 + Math.random() * 1.8,
+                    speedY: 0.25 + Math.random() * 0.55,
+                    swayAmp: 0.25 + Math.random() * 0.45,
+                    swayPhase: Math.random() * Math.PI * 2,
+                    alpha: 0.14 + Math.random() * 0.32,
+                    isGold: Math.random() < 0.28
+                });
+            }
+        }
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initSnowflakes();
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function drawFourPointStar(x, y, size) {
+            ctx.beginPath();
+            ctx.moveTo(x, y - size);
+            ctx.quadraticCurveTo(x, y, x + size, y);
+            ctx.quadraticCurveTo(x, y, x, y + size);
+            ctx.quadraticCurveTo(x, y, x - size, y);
+            ctx.quadraticCurveTo(x, y, x, y - size);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function triggerConfettiBurst() {
+            const colors = ['#d4af37', '#e5cc84', '#f8f3e8', '#c49d46', '#faf0cc'];
+            const originX = canvas.width / 2;
+            const originY = canvas.height * 0.46;
+
+            for (let i = 0; i < 48; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 2.2 + Math.random() * 5.8;
+                particles.push({
+                    x: originX,
+                    y: originY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 1.8,
+                    size: 2.5 + Math.random() * 4.5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    alpha: 1,
+                    decay: 0.012 + Math.random() * 0.012,
+                    isStar: i % 2 === 0
+                });
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Salju & debu emas lembut yang turun perlahan di latar belakang
+            for (let i = 0; i < snowflakes.length; i++) {
+                const s = snowflakes[i];
+                s.swayPhase += 0.01;
+                s.x += Math.sin(s.swayPhase) * s.swayAmp;
+                s.y += s.speedY;
+
+                if (s.y > canvas.height + 6) {
+                    s.y = -6;
+                    s.x = Math.random() * canvas.width;
+                }
+                if (s.x > canvas.width + 6) s.x = -6;
+                if (s.x < -6) s.x = canvas.width + 6;
+
+                ctx.save();
+                ctx.globalAlpha = s.alpha;
+                ctx.fillStyle = s.isGold ? '#e5cc84' : '#f8f3e8';
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Percikan bintang emas elegan saat huruf terpilih
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vx *= 0.985;
+                p.vy += 0.09; // jatuh halus tanpa terlalu cepat
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                } else {
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    if (p.isStar) {
+                        drawFourPointStar(p.x, p.y, p.size * 1.4);
+                    } else {
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.size * 0.55, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        // Event Listeners
+        elBtnStart.addEventListener('click', startRandomizer);
+        elBtnSound.addEventListener('click', toggleSound);
+
+        // Dukungan tombol Spasi (hanya jika belum pernah mengacak)
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && document.activeElement.tagName !== 'BUTTON') {
+                e.preventDefault();
+                startRandomizer();
+            }
+        });
+
+        // Inisialisasi awal saat halaman selesai dimuat
+        window.onload = function () {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && parsed.hasGenerated && ALLOWED_LETTERS.includes(parsed.letter)) {
+                        applyLockedState(parsed.letter, false);
+                    }
+                }
+            } catch (e) {}
+
+            animateParticles();
+        };
+    </script>
+</body>
+</html>
